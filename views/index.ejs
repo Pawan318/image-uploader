@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Image Uploader</title>
+
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+
+        body {
+            min-height: 100vh;
+
+            font-family:
+                Arial,
+                Helvetica,
+                sans-serif;
+
+            background:
+                radial-gradient(
+                    circle at top left,
+                    #4f46e5,
+                    transparent 35%
+                ),
+                radial-gradient(
+                    circle at bottom right,
+                    #9333ea,
+                    transparent 35%
+                ),
+                #0f172a;
+
+            display: flex;
+
+            justify-content: center;
+
+            align-items: center;
+
+            padding: 30px;
+
+            color: white;
+        }
+
+
+        /* Main Container */
+
+        .container {
+            width: 100%;
+
+            max-width: 700px;
+        }
+
+
+        /* Card */
+
+        .card {
+            background: rgba(255, 255, 255, 0.10);
+
+            border: 1px solid
+                rgba(255, 255, 255, 0.20);
+
+            backdrop-filter: blur(20px);
+
+            border-radius: 24px;
+
+            padding: 35px;
+
+            box-shadow:
+                0 25px 60px
+                rgba(0, 0, 0, 0.35);
+        }
+
+
+        /* Header */
+
+        .header {
+            text-align: center;
+
+            margin-bottom: 30px;
+        }
+
+
+        .header-icon {
+
+            width: 70px;
+
+            height: 70px;
+
+            margin: 0 auto 15px;
+
+            border-radius: 20px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #6366f1,
+                    #a855f7
+                );
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            font-size: 32px;
+
+            box-shadow:
+                0 10px 30px
+                rgba(99, 102, 241, 0.4);
+        }
+
+
+        .header h1 {
+
+            font-size: 32px;
+
+            margin-bottom: 8px;
+        }
+
+
+        .header p {
+
+            color: #cbd5e1;
+
+            font-size: 15px;
+        }
+
+
+        /* Upload Area */
+
+        .upload-area {
+
+            display: block;
+
+            width: 100%;
+
+            min-height: 230px;
+
+            border:
+                2px dashed
+                rgba(255, 255, 255, 0.30);
+
+            border-radius: 18px;
+
+            padding: 40px 20px;
+
+            text-align: center;
+
+            cursor: pointer;
+
+            transition: all 0.3s ease;
+
+            background:
+                rgba(255, 255, 255, 0.04);
+
+        }
+
+
+        .upload-area:hover,
+
+        .upload-area.dragover {
+
+            border-color: #818cf8;
+
+            background:
+                rgba(99, 102, 241, 0.12);
+
+            transform: translateY(-2px);
+        }
+
+
+        .upload-area * {
+
+            pointer-events: none;
+        }
+
+
+        .upload-icon {
+
+            font-size: 50px;
+
+            margin-bottom: 15px;
+        }
+
+
+        .upload-area h3 {
+
+            font-size: 19px;
+
+            margin-bottom: 8px;
+        }
+
+
+        .upload-area p {
+
+            color: #94a3b8;
+
+            font-size: 14px;
+        }
+
+
+        .browse {
+
+            color: #a5b4fc;
+
+            font-weight: bold;
+        }
+
+
+        #file-input {
+
+            display: none;
+        }
+
+
+        /* File Information */
+
+        .file-info {
+
+            display: none;
+
+            margin-top: 20px;
+
+            padding: 15px;
+
+            border-radius: 14px;
+
+            background:
+                rgba(255, 255, 255, 0.08);
+
+            align-items: center;
+
+            gap: 15px;
+        }
+
+
+        .file-icon {
+
+            width: 45px;
+
+            height: 45px;
+
+            border-radius: 10px;
+
+            background: #6366f1;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            font-size: 22px;
+        }
+
+
+        .file-details {
+
+            flex: 1;
+
+            overflow: hidden;
+        }
+
+
+        .file-name {
+
+            font-weight: bold;
+
+            white-space: nowrap;
+
+            overflow: hidden;
+
+            text-overflow: ellipsis;
+        }
+
+
+        .file-size {
+
+            color: #94a3b8;
+
+            font-size: 13px;
+
+            margin-top: 4px;
+        }
+
+
+        .remove-file {
+
+            border: none;
+
+            background:
+                rgba(239, 68, 68, 0.15);
+
+            color: #f87171;
+
+            width: 35px;
+
+            height: 35px;
+
+            border-radius: 8px;
+
+            cursor: pointer;
+
+            font-size: 18px;
+        }
+
+
+        /* Preview */
+
+        .preview-container {
+
+            display: none;
+
+            margin-top: 20px;
+        }
+
+
+        .preview-container h3 {
+
+            font-size: 15px;
+
+            margin-bottom: 10px;
+
+            color: #cbd5e1;
+        }
+
+
+        .preview-image {
+
+            width: 100%;
+
+            max-height: 350px;
+
+            object-fit: contain;
+
+            border-radius: 15px;
+
+            background:
+                rgba(0, 0, 0, 0.2);
+        }
+
+
+        /* Upload Button */
+
+        .upload-button {
+
+            width: 100%;
+
+            margin-top: 25px;
+
+            border: none;
+
+            padding: 15px;
+
+            border-radius: 13px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #6366f1,
+                    #9333ea
+                );
+
+            color: white;
+
+            font-size: 16px;
+
+            font-weight: bold;
+
+            cursor: pointer;
+
+            transition: all 0.3s ease;
+
+            box-shadow:
+                0 10px 25px
+                rgba(99, 102, 241, 0.30);
+        }
+
+
+        .upload-button:hover {
+
+            transform: translateY(-2px);
+
+            box-shadow:
+                0 15px 30px
+                rgba(99, 102, 241, 0.40);
+        }
+
+
+        .upload-button:disabled {
+
+            opacity: 0.5;
+
+            cursor: not-allowed;
+
+            transform: none;
+
+            box-shadow: none;
+        }
+
+
+        /* Success */
+
+        .success {
+
+            margin-top: 30px;
+
+            padding: 20px;
+
+            border-radius: 18px;
+
+            background:
+                rgba(34, 197, 94, 0.10);
+
+            border:
+                1px solid
+                rgba(34, 197, 94, 0.30);
+
+            text-align: center;
+        }
+
+
+        .success-icon {
+
+            font-size: 40px;
+
+            margin-bottom: 10px;
+        }
+
+
+        .success h2 {
+
+            color: #86efac;
+
+            margin-bottom: 15px;
+
+            font-size: 20px;
+        }
+
+
+        .uploaded-image {
+
+            width: 100%;
+
+            max-height: 400px;
+
+            object-fit: contain;
+
+            border-radius: 14px;
+
+            background:
+                rgba(0, 0, 0, 0.2);
+        }
+
+
+        /* Footer */
+
+        .footer {
+
+            text-align: center;
+
+            margin-top: 20px;
+
+            color: #64748b;
+
+            font-size: 13px;
+        }
+
+
+        /* Mobile */
+
+        @media (max-width: 600px) {
+
+            body {
+
+                padding: 15px;
+            }
+
+
+            .card {
+
+                padding: 25px 18px;
+            }
+
+
+            .header h1 {
+
+                font-size: 26px;
+            }
+
+
+            .upload-area {
+
+                min-height: 210px;
+
+                padding: 35px 15px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <div class="container">
+
+
+        <div class="card">
+
+
+            <!-- Header -->
+
+            <div class="header">
+
+                <div class="header-icon">
+                    🖼️
+                </div>
+
+                <h1>
+                    Image Uploader
+                </h1>
+
+                <p>
+                    Upload your images securely to the cloud
+                </p>
+
+            </div>
+
+
+
+            <!-- Upload Form -->
+
+            <form
+                action="/upload"
+                method="post"
+                enctype="multipart/form-data"
+                id="upload-form"
+            >
+
+
+                <!-- Upload Area -->
+
+                <label
+                    for="file-input"
+                    class="upload-area"
+                    id="upload-area"
+                >
+
+                    <div class="upload-icon">
+                        ☁️
+                    </div>
+
+
+                    <h3>
+                        Drop your image here
+                    </h3>
+
+
+                    <p>
+
+                        or
+
+                        <span class="browse">
+                            browse files
+                        </span>
+
+                    </p>
+
+
+                    <p style="margin-top: 8px;">
+
+                        JPG, JPEG, PNG, WEBP
+
+                    </p>
+
+
+                    <input
+                        type="file"
+                        name="file"
+                        id="file-input"
+                        accept="image/*"
+                    >
+
+                </label>
+
+
+
+                <!-- Selected File -->
+
+                <div
+                    class="file-info"
+                    id="file-info"
+                >
+
+                    <div class="file-icon">
+                        🖼️
+                    </div>
+
+
+                    <div class="file-details">
+
+                        <div
+                            class="file-name"
+                            id="file-name"
+                        ></div>
+
+
+                        <div
+                            class="file-size"
+                            id="file-size"
+                        ></div>
+
+                    </div>
+
+
+                    <button
+                        type="button"
+                        class="remove-file"
+                        id="remove-file"
+                    >
+
+                        ×
+
+                    </button>
+
+                </div>
+
+
+
+                <!-- Image Preview -->
+
+                <div
+                    class="preview-container"
+                    id="preview-container"
+                >
+
+                    <h3>
+                        Preview
+                    </h3>
+
+
+                    <img
+                        id="preview-image"
+                        class="preview-image"
+                        alt="Image Preview"
+                    >
+
+                </div>
+
+
+
+                <!-- Upload Button -->
+
+                <button
+                    type="submit"
+                    class="upload-button"
+                    id="upload-button"
+                    disabled
+                >
+
+                    🚀 Upload Image
+
+                </button>
+
+
+            </form>
+
+
+
+            <!-- Successfully Uploaded -->
+
+            <% if(url) { %>
+
+                <div class="success">
+
+                    <div class="success-icon">
+                        ✅
+                    </div>
+
+
+                    <h2>
+                        Image Uploaded Successfully!
+                    </h2>
+
+
+                    <img
+                        src="<%= url %>"
+                        alt="Uploaded Image"
+                        class="uploaded-image"
+                    >
+
+                </div>
+
+            <% } %>
+
+
+
+            <!-- Footer -->
+
+            <div class="footer">
+
+                Powered by Cloudinary & MongoDB
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+
+
+    <script>
+
+
+        const fileInput =
+            document.getElementById("file-input");
+
+
+        const uploadArea =
+            document.getElementById("upload-area");
+
+
+        const fileInfo =
+            document.getElementById("file-info");
+
+
+        const fileName =
+            document.getElementById("file-name");
+
+
+        const fileSize =
+            document.getElementById("file-size");
+
+
+        const previewContainer =
+            document.getElementById("preview-container");
+
+
+        const previewImage =
+            document.getElementById("preview-image");
+
+
+        const uploadButton =
+            document.getElementById("upload-button");
+
+
+        const removeFile =
+            document.getElementById("remove-file");
+
+
+
+        // ========================================
+        // File Selected
+        // ========================================
+
+        fileInput.addEventListener(
+            "change",
+            function () {
+
+                const file =
+                    this.files[0];
+
+                if (!file) {
+                    return;
+                }
+
+                showFile(file);
+
+            }
+        );
+
+
+
+        // ========================================
+        // Show File
+        // ========================================
+
+        function showFile(file) {
+
+
+            fileName.textContent =
+                file.name;
+
+
+            fileSize.textContent =
+                formatFileSize(file.size);
+
+
+            fileInfo.style.display =
+                "flex";
+
+
+            uploadButton.disabled =
+                false;
+
+
+
+            // Image Preview
+
+            const reader =
+                new FileReader();
+
+
+            reader.onload =
+                function (e) {
+
+                    previewImage.src =
+                        e.target.result;
+
+
+                    previewContainer.style.display =
+                        "block";
+
+                };
+
+
+            reader.readAsDataURL(file);
+
+        }
+
+
+
+        // ========================================
+        // File Size
+        // ========================================
+
+        function formatFileSize(bytes) {
+
+
+            if (bytes < 1024) {
+
+                return bytes + " B";
+
+            }
+
+
+            if (bytes < 1024 * 1024) {
+
+                return (
+                    (bytes / 1024).toFixed(1)
+                    + " KB"
+                );
+
+            }
+
+
+            return (
+                (bytes / (1024 * 1024)).toFixed(1)
+                + " MB"
+            );
+
+        }
+
+
+
+        // ========================================
+        // Remove File
+        // ========================================
+
+        removeFile.addEventListener(
+            "click",
+            function () {
+
+
+                fileInput.value = "";
+
+
+                fileInfo.style.display =
+                    "none";
+
+
+                previewContainer.style.display =
+                    "none";
+
+
+                uploadButton.disabled =
+                    true;
+
+            }
+        );
+
+
+
+        // ========================================
+        // Drag Over
+        // ========================================
+
+        uploadArea.addEventListener(
+            "dragover",
+            function (e) {
+
+                e.preventDefault();
+
+
+                uploadArea.classList.add(
+                    "dragover"
+                );
+
+            }
+        );
+
+
+
+        // ========================================
+        // Drag Leave
+        // ========================================
+
+        uploadArea.addEventListener(
+            "dragleave",
+            function () {
+
+                uploadArea.classList.remove(
+                    "dragover"
+                );
+
+            }
+        );
+
+
+
+        // ========================================
+        // Drop
+        // ========================================
+
+        uploadArea.addEventListener(
+            "drop",
+            function (e) {
+
+
+                e.preventDefault();
+
+
+                uploadArea.classList.remove(
+                    "dragover"
+                );
+
+
+                const file =
+                    e.dataTransfer.files[0];
+
+
+                if (
+                    file &&
+                    file.type.startsWith("image/")
+                ) {
+
+
+                    fileInput.files =
+                        e.dataTransfer.files;
+
+
+                    showFile(file);
+
+                }
+
+            }
+        );
+
+
+    </script>
+
+
+</body>
+
+</html>
