@@ -79,7 +79,7 @@ This project allows users to select or drag-and-drop an image, preview it before
 The application follows a simple full-stack architecture:
 
 ```text
-Lecture_17_Project_2/
+Image_Uploader
 │
 ├── public/
 │   └── uploads/
